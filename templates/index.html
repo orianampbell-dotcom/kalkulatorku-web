@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
 <meta name="theme-color" content="#00eaff">
 <link rel="icon" href="{{ url_for('static', filename='icon-192.png') }}">
@@ -184,10 +186,126 @@
                 font-size: 21px;
             }
         }
+    
+    /* =========================
+   LOGIN / REGISTER
+========================= */
+
+#authBox {
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    border: 2px solid #00eaff;
+    border-radius: 28px;
+
+    background: rgba(0, 15, 25, 0.45);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    box-shadow:
+        0 0 15px #00eaff,
+        0 0 40px rgba(0, 234, 255, 0.30);
+
+    text-align: center;
+}
+
+#authBox h2 {
+    color: white;
+    margin-bottom: 10px;
+
+    text-shadow:
+        0 0 8px #00eaff,
+        0 0 15px #00eaff;
+}
+
+#authBox p {
+    color: #bffcff;
+    margin-bottom: 15px;
+}
+
+#authBox input {
+    width: 100%;
+    height: 55px;
+
+    margin-bottom: 12px;
+    padding: 0 15px;
+
+    border: 2px solid #00eaff;
+    border-radius: 16px;
+
+    background: rgba(0, 20, 30, 0.70);
+    color: white;
+
+    font-size: 16px;
+    outline: none;
+}
+
+#authBox input::placeholder {
+    color: #8ccdd3;
+}
+
+#authBox button {
+    width: 100%;
+    height: 55px;
+
+    margin-top: 8px;
+
+    border: 2px solid #00eaff;
+    border-radius: 16px;
+
+    background: rgba(0, 100, 150, 0.35);
+    color: white;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#authBox button:hover {
+    background: rgba(0, 234, 255, 0.25);
+    box-shadow: 0 0 15px #00eaff;
+}
+
+/* Kalkulator disembunyikan sebelum login */
+.calculator {
+    display: none;
+}
+
     </style>
 </head>
 
 <body>
+
+<div id="authBox">
+
+    <h2>KALKULATORKU</h2>
+    <p>Daftar atau login untuk menggunakan aplikasi</p>
+
+    <input
+        type="email"
+        id="email"
+        placeholder="Email"
+    >
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Password"
+    >
+
+    <button onclick="daftar()">
+        DAFTAR
+    </button>
+
+    <button onclick="login()">
+        LOGIN
+    </button>
+
+    <p id="authMessage"></p>
+
+</div>
 
 <div class="calculator">
 
@@ -310,6 +428,49 @@
 
 });
 
+</script>
+
+<script>
+    const SUPABASE_URL = "https://wrilixyvmgyyuhajvoia.supabase.co"
+    const SUPABASE_KEY = "sb_publishable_TmiQET0gG5Fmdd0zF6NW-A_LTE3iILw"
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    console.log("Supabase KalkulatorKu tersambung");
+    async function daftar() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const pesan = document.getElementById("authMessage");
+
+    if (!email || !password) {
+        pesan.textContent = "Email dan password harus diisi.";
+        return;
+    }
+
+    pesan.textContent = "Sedang membuat akun...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            emailRedirectTo: "https://kalkulatorku-web.onrender.com"
+        }
+    });
+
+    if (error) {
+        pesan.textContent = "Gagal daftar: " + error.message;
+        return;
+    }
+
+    if (data.session) {
+        pesan.textContent = "Akun berhasil dibuat!";
+    } else {
+        pesan.textContent = "Akun berhasil dibuat. Cek email untuk konfirmasi.";
+    }
+}
 </script>
 
 <script>
