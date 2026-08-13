@@ -344,6 +344,9 @@
     <button class="hapus" onclick="hapus()">
         HAPUS
     </button>
+<button id="logoutBtn" onclick="logout()">
+    LOGOUT
+</button>
 
 </div>
 
@@ -471,6 +474,66 @@
         pesan.textContent = "Akun berhasil dibuat. Cek email untuk konfirmasi.";
     }
 }
+
+async function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const pesan = document.getElementById("authMessage");
+
+    if (!email || !password) {
+        pesan.textContent = "Email dan password harus diisi.";
+        return;
+    }
+
+    pesan.textContent = "Sedang login...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        pesan.textContent = "Login gagal: " + error.message;
+        return;
+    }
+
+    pesan.textContent = "Login berhasil!";
+
+    document.getElementById("authBox").style.display = "none";
+    document.querySelector(".calculator").style.display = "block";
+}
+
+async function cekLogin() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    if (session) {
+        document.getElementById("authBox").style.display = "none";
+        document.querySelector(".calculator").style.display = "block";
+    } else {
+        document.getElementById("authBox").style.display = "block";
+        document.querySelector(".calculator").style.display = "none";
+    }
+}
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Gagal logout: " + error.message);
+        return;
+    }
+
+    document.getElementById("authBox").style.display = "block";
+    document.querySelector(".calculator").style.display = "none";
+
+    document.getElementById("email").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("authMessage").textContent = "";
+}
+
+
+cekLogin();
+
 </script>
 
 <script>
